@@ -1,0 +1,252 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Data induk siswa bimbingan dan konseling",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "nis": { "type": "string", "maxLength": 30 },
+        "nisn": { "type": "string", "maxLength": 30 },
+        "nipd": { "type": "string", "maxLength": 30 },
+        "name": { "type": "string", "maxLength": 150 },
+        "gradeRoom": { "type": "string", "maxLength": 20 },
+        "gender": { "type": "string", "enum": ["L", "P"] },
+        "homeroomTeacher": { "type": "string", "maxLength": 150 },
+        "parentPhone": { "type": "string", "maxLength": 30 },
+        "parentName": { "type": "string", "maxLength": 150 },
+        "address": { "type": "string", "maxLength": 500 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "personalBook": { "type": "object" },
+        "createdAt": { "type": "string", "maxLength": 50 },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "nis", "name", "gradeRoom", "gender"]
+    },
+    "CaseRecord": {
+      "title": "CaseRecord",
+      "description": "Buku catatan kasus dan pelanggaran siswa",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "caseNumber": { "type": "string", "maxLength": 50 },
+        "date": { "type": "string", "maxLength": 30 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "gradeRoom": { "type": "string", "maxLength": 20 },
+        "category": { "type": "string", "maxLength": 50 },
+        "severity": { "type": "string", "enum": ["Ringan", "Sedang", "Berat"] },
+        "description": { "type": "string", "maxLength": 3000 },
+        "chronology": { "type": "string", "maxLength": 3000 },
+        "handlingSteps": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["Proses", "Selesai", "Alih Tangan Kasus"] },
+        "reportedBy": { "type": "string", "maxLength": 150 },
+        "counselorName": { "type": "string", "maxLength": 150 },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "date", "studentId", "studentName", "category", "severity", "status"]
+    },
+    "IndividualCounseling": {
+      "title": "IndividualCounseling",
+      "description": "Layanan konseling individual peserta didik",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 30 },
+        "time": { "type": "string", "maxLength": 30 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "gradeRoom": { "type": "string", "maxLength": 20 },
+        "domain": { "type": "string", "enum": ["Pribadi", "Sosial", "Belajar", "Karir"] },
+        "problemDescription": { "type": "string", "maxLength": 3000 },
+        "approachTechnique": { "type": "string", "maxLength": 300 },
+        "counselOutcome": { "type": "string", "maxLength": 3000 },
+        "followUpPlan": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["Berjalan", "Selesai"] },
+        "counselorName": { "type": "string", "maxLength": 150 },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "date", "studentId", "studentName", "domain", "status"]
+    },
+    "GroupCounseling": {
+      "title": "GroupCounseling",
+      "description": "Layanan konseling kelompok",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 30 },
+        "targetGrade": { "type": "string", "maxLength": 20 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "problemOverview": { "type": "string", "maxLength": 3000 },
+        "groupDynamics": { "type": "string", "maxLength": 3000 },
+        "actionPlan": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["Berjalan", "Selesai"] },
+        "counselorName": { "type": "string", "maxLength": 150 },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "date", "topic", "status"]
+    },
+    "DailyAgenda": {
+      "title": "DailyAgenda",
+      "description": "Agenda harian kegiatan guru BK",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 30 },
+        "time": { "type": "string", "maxLength": 30 },
+        "activityTitle": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 50 },
+        "participants": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "outcome": { "type": "string", "maxLength": 2000 },
+        "followUp": { "type": "string", "maxLength": 2000 },
+        "counselorName": { "type": "string", "maxLength": 150 },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "date", "activityTitle", "category"]
+    },
+    "CallNotice": {
+      "title": "CallNotice",
+      "description": "Surat panggilan resmi orang tua / wali siswa",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "noticeNumber": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 30 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "gradeRoom": { "type": "string", "maxLength": 20 },
+        "parentName": { "type": "string", "maxLength": 150 },
+        "callRound": { "type": "string", "enum": ["1", "2", "3"] },
+        "scheduledDate": { "type": "string", "maxLength": 30 },
+        "scheduledTime": { "type": "string", "maxLength": 30 },
+        "location": { "type": "string", "maxLength": 150 },
+        "reason": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["Terkirim", "Hadir", "Jadwal Ulang", "Tidak Hadir"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "noticeNumber", "studentName", "scheduledDate"]
+    },
+    "HomeVisit": {
+      "title": "HomeVisit",
+      "description": "Berita acara kunjungan rumah siswa",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "letterNumber": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 30 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "gradeRoom": { "type": "string", "maxLength": 20 },
+        "visitedAddress": { "type": "string", "maxLength": 500 },
+        "personsMet": { "type": "string", "maxLength": 150 },
+        "problemBackground": { "type": "string", "maxLength": 2000 },
+        "fieldFindings": { "type": "string", "maxLength": 2000 },
+        "agreementSolution": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["Selesai", "Tindak Lanjut"] },
+        "counselorName": { "type": "string", "maxLength": 150 },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "letterNumber", "studentName", "visitedAddress"]
+    },
+    "SchoolProfile": {
+      "title": "SchoolProfile",
+      "description": "Identitas resmi sekolah dan pejabat penandatangan kop surat",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 50 },
+        "schoolName": { "type": "string", "maxLength": 200 },
+        "npsn": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 500 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 100 },
+        "website": { "type": "string", "maxLength": 150 },
+        "city": { "type": "string", "maxLength": 100 },
+        "province": { "type": "string", "maxLength": 100 },
+        "districtOffice": { "type": "string", "maxLength": 200 },
+        "principalName": { "type": "string", "maxLength": 150 },
+        "principalNip": { "type": "string", "maxLength": 50 },
+        "coordinatorName": { "type": "string", "maxLength": 150 },
+        "coordinatorNip": { "type": "string", "maxLength": 50 },
+        "academicYear": { "type": "string", "maxLength": 30 },
+        "currentSemester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "letterHeaderCode": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["id", "schoolName"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil guru BK dan pengguna aplikasi",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 150 },
+        "email": { "type": "string", "maxLength": 150 },
+        "role": { "type": "string", "maxLength": 50 },
+        "nip": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["uid", "email"]
+    },
+    "StudentAttendance": {
+      "title": "StudentAttendance",
+      "description": "Catatan kehadiran harian siswa (Hadir, Sakit, Izin, Alpa)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 30 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "nis": { "type": "string", "maxLength": 30 },
+        "gradeRoom": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Hadir", "Sakit", "Izin", "Alpa"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "recordedBy": { "type": "string", "maxLength": 150 },
+        "updatedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "date", "studentId", "studentName", "gradeRoom", "status"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Koleksi data siswa"
+    },
+    "/caseRecords/{caseId}": {
+      "schema": { "$ref": "#/entities/CaseRecord" },
+      "description": "Koleksi catatan kasus pelanggaran dan pembinaan siswa"
+    },
+    "/individualCounseling/{counselingId}": {
+      "schema": { "$ref": "#/entities/IndividualCounseling" },
+      "description": "Koleksi konseling individual"
+    },
+    "/groupCounseling/{counselingId}": {
+      "schema": { "$ref": "#/entities/GroupCounseling" },
+      "description": "Koleksi konseling kelompok"
+    },
+    "/dailyAgenda/{agendaId}": {
+      "schema": { "$ref": "#/entities/DailyAgenda" },
+      "description": "Koleksi agenda harian layanan BK"
+    },
+    "/callNotices/{noticeId}": {
+      "schema": { "$ref": "#/entities/CallNotice" },
+      "description": "Koleksi surat panggilan orang tua"
+    },
+    "/homeVisits/{visitId}": {
+      "schema": { "$ref": "#/entities/HomeVisit" },
+      "description": "Koleksi kunjungan rumah siswa"
+    },
+    "/schoolProfile/{profileId}": {
+      "schema": { "$ref": "#/entities/SchoolProfile" },
+      "description": "Konfigurasi identitas sekolah dan kop surat resmi"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Data profil guru BK dan pengguna sistem"
+    },
+    "/studentAttendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/StudentAttendance" },
+      "description": "Koleksi absensi kehadiran harian siswa"
+    }
+  }
+}

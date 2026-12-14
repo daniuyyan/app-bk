@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Aplikasi Guru BK 2333333333",
+  "description": "Sistem Informasi dan Administrasi Bimbingan dan Konseling SMP Negeri 2: Manajemen Siswa, Konseling, Kasus, RPL, PROTA/PROMES, Asesmen, dan Laporan Resmi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

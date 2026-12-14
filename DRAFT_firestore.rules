@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default Deny All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && (request.auth.token.email_verified == true || request.auth.token.email == 'iismunawaroh374@gmail.com');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'iismunawaroh374@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Diagnostic connection endpoint
+    match /test/{testId} {
+      allow read: if true;
+    }
+
+    // Admin authorization store
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Helper: User Validation
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+        data.keys().hasOnly(['uid', 'email', 'name', 'role', 'nip', 'avatarUrl', 'phone', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() <= 150 &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 150)) &&
+        (!('role' in data) || (data.role is string && data.role.size() <= 50)) &&
+        (!('nip' in data) || (data.nip is string && data.nip.size() <= 50));
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(userId) && request.auth.uid == userId && isValidUser(incoming());
+      allow update: if isVerified() && isValidId(userId) && isValidUser(incoming()) && (
+        (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'nip', 'avatarUrl', 'phone', 'updatedAt'])) ||
+        isAdmin()
+      );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Helper: Student Validation
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'nis', 'name', 'gradeRoom', 'gender']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.nis is string && data.nis.size() <= 30 &&
+        data.name is string && data.name.size() <= 150 &&
+        data.gradeRoom is string && data.gradeRoom.size() <= 20 &&
+        data.gender in ['L', 'P'] &&
+        (!('parentPhone' in data) || (data.parentPhone is string && data.parentPhone.size() <= 30)) &&
+        (!('address' in data) || (data.address is string && data.address.size() <= 500));
+    }
+
+    match /students/{studentId} {
+      allow get, list: if isSignedIn();
+      allow create: if isVerified() && isValidId(studentId) && isValidStudent(incoming());
+      allow update: if isVerified() && isValidId(studentId) && isValidStudent(incoming()) && (
+        incoming().id == existing().id
+      );
+      allow delete: if isVerified() && isValidId(studentId);
+    }
+
+    // Helper: Case Record Validation
+    function isValidCase(data) {
+      return data.keys().hasAll(['id', 'date', 'studentId', 'studentName', 'category', 'severity', 'status']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.studentId is string && data.studentId.size() <= 128 &&
+        data.studentName is string && data.studentName.size() <= 150 &&
+        data.severity in ['Ringan', 'Sedang', 'Berat'] &&
+        data.status in ['Proses', 'Selesai', 'Alih Tangan Kasus'] &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 3000));
+    }
+
+    match /caseRecords/{caseId} {
+      allow get, list: if isSignedIn();
+      allow create: if isVerified() && isValidId(caseId) && isValidCase(incoming());
+      allow update: if isVerified() && isValidId(caseId) && isValidCase(incoming()) && (
+        incoming().id == existing().id &&
+        (existing().status != 'Selesai' || isAdmin())
+      );
+      allow delete: if isVerified() && isValidId(caseId) && (existing().status != 'Selesai' || isAdmin());
+    }
+
+    // Helper: Individual Counseling Validation
+    function isValidCounseling(data) {
+      return data.keys().hasAll(['id', 'date', 'studentId', 'studentName', 'domain', 'status']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.studentId is string && data.studentId.size() <= 128 &&
+        data.studentName is string && data.studentName.size() <= 150 &&
+        data.domain in ['Pribadi', 'Sosial', 'Belajar', 'Karir'] &&
+        data.status in ['Berjalan', 'Selesai'];
+    }
+
+    match /individualCounseling/{counselingId} {
+      allow get, list: if isSignedIn();
+      allow create: if isVerified() && isValidId(counselingId) && isValidCounseling(incoming());
+      allow update: if isVerified() && isValidId(counselingId) && isValidCounseling(incoming()) && (
+        incoming().id == existing().id
+      );
+      allow delete: if isVerified() && isValidId(counselingId);
+    }
+
+    // Helper: Group Counseling Validation
+    function isValidGroupCounseling(data) {
+      return data.keys().hasAll(['id', 'date', 'topic', 'status']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.topic is string && data.topic.size() <= 200 &&
+        data.status in ['Berjalan', 'Selesai'];
+    }
+
+    match /groupCounseling/{counselingId} {
+      allow get, list: if isSignedIn();
+      allow create: if isVerified() && isValidId(counselingId) && isValidGroupCounseling(incoming());
+      allow update: if isVerified() && isValidId(counselingId) && isValidGroupCounseling(incoming()) && (
+        incoming().id == existing().id
+      );
+      allow delete: if isVerified() && isValidId(counselingId);
+    }
+
+    // Helper: Daily Agenda Validation
+    function isValidAgenda(data) {
+      return data.keys().hasAll(['id', 'date', 'activityTitle', 'category']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.activityTitle is string && data.activityTitle.size() <= 200 &&
+        data.category is string && data.category.size() <= 50;
+    }
+
+    match /dailyAgenda/{agendaId} {
+      allow get, list: if isSignedIn();
+      allow create: if isVerified() && isValidId(agendaId) && isValidAgenda(incoming());
+      allow update: if isVerified() && isValidId(agendaId) && isValidAgenda(incoming()) && (
+        incoming().id == existing().id
+      );
+      allow delete: if isVerified() && isValidId(agendaId);
+    }
+
+    // Call Notices
+    match /callNotices/{noticeId} {
+      allow get, list: if isSignedIn();
+      allow create: if isVerified() && isValidId(noticeId);
+      allow update: if isVerified() && isValidId(noticeId) && incoming().id == existing().id;
+      allow delete: if isVerified() && isValidId(noticeId);
+    }
+
+    // Home Visits
+    match /homeVisits/{visitId} {
+      allow get, list: if isSignedIn();
+      allow create: if isVerified() && isValidId(visitId);
+      allow update: if isVerified() && isValidId(visitId) && incoming().id == existing().id;
+      allow delete: if isVerified() && isValidId(visitId);
+    }
+
+    // School Profile
+    match /schoolProfile/{profileId} {
+      allow get, list: if true;
+      allow create, update: if isVerified() && isValidId(profileId);
+      allow delete: if isAdmin() && isValidId(profileId);
+    }
+
+    // Helper: Student Attendance Validation
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['id', 'date', 'studentId', 'studentName', 'gradeRoom', 'status']) &&
+        data.keys().hasOnly(['id', 'date', 'studentId', 'studentName', 'nis', 'gradeRoom', 'status', 'notes', 'recordedBy', 'updatedAt']) &&
+        data.id is string && data.id.size() <= 128 &&
+        data.date is string && data.date.size() <= 30 &&
+        data.studentId is string && data.studentId.size() <= 128 &&
+        data.studentName is string && data.studentName.size() <= 150 &&
+        data.gradeRoom is string && data.gradeRoom.size() <= 20 &&
+        data.status in ['Hadir', 'Sakit', 'Izin', 'Alpa'] &&
+        (!('nis' in data) || (data.nis is string && data.nis.size() <= 30)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+        (!('recordedBy' in data) || (data.recordedBy is string && data.recordedBy.size() <= 150)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 50));
+    }
+
+    // Student Attendance
+    match /studentAttendance/{attendanceId} {
+      allow get, list: if isSignedIn();
+      allow create: if isVerified() && isValidId(attendanceId) && isValidAttendance(incoming());
+      allow update: if isVerified() && isValidId(attendanceId) && isValidAttendance(incoming()) && (
+        incoming().id == existing().id &&
+        incoming().studentId == existing().studentId &&
+        incoming().date == existing().date &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'recordedBy', 'updatedAt', 'studentName', 'nis', 'gradeRoom'])
+      );
+      allow delete: if isVerified() && isValidId(attendanceId);
+    }
+  }
+}

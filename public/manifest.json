@@ -1,0 +1,18 @@
+{
+  "name": "Aplikasi Guru BK 2 - SMP Negeri",
+  "short_name": "Guru BK 2",
+  "description": "Sistem Informasi dan Administrasi Bimbingan dan Konseling SMP Negeri 2",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#059669",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
